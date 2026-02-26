@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AREVO MASTER | ULTIMATE CONTROL</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary: #39ff14;
+            --primary-dim: rgba(57, 255, 20, 0.1);
+            --bg: #030609;
+            --surface: #0b1118;
+            --surface-light: #161f29;
+            --text: #ffffff;
+            --text-dim: #94a3b8;
+            --danger: #ff4d4d;
+            --warning: #ffae00;
+            --premium: #ffd700;
+            --sidebar-width: 280px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Outfit', sans-serif; }
+        body { background: var(--bg); color: var(--text); display: flex; min-height: 100vh; overflow: hidden; }
+
+        /* --- SIDEBAR --- */
+        aside {
+            width: var(--sidebar-width);
+            background: var(--surface);
+            border-right: 1px solid rgba(255,255,255,0.05);
+            display: flex;
+            flex-direction: column;
+            padding: 35px 25px;
+            position: relative;
+            z-index: 100;
+        }
+        .admin-brand { font-size: 26px; font-weight: 900; margin-bottom: 50px; color: var(--primary); }
+        .admin-brand span { color: #fff; }
+
+        .nav-list { list-style: none; flex: 1; }
+        .nav-item {
+            padding: 16px 20px;
+            border-radius: 16px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            color: var(--text-dim);
+            transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            font-weight: 600;
+        }
+        .nav-item:hover, .nav-item.active {
+            background: var(--primary-dim);
+            color: var(--primary);
+            padding-left: 28px;
+        }
+        .nav-item i { font-size: 20px; width: 24px; text-align: center; }
+
+        /* --- MAIN CONTENT --- */
+        main { flex: 1; padding: 40px; overflow-y: auto; position: relative; }
+        
+        .header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; }
+        .header-top h1 { font-size: 32px; font-weight: 800; letter-spacing: -1px; }
+
+        /* --- DASHBOARD STATS --- */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+        .stat-card {
+            background: var(--surface);
+            padding: 30px;
+            border-radius: 28px;
+            border: 1px solid rgba(255,255,255,0.03);
+            transition: 0.3s;
+        }
+        .stat-card:hover { transform: translateY(-5px); border-color: var(--primary-dim); }
+        .stat-card h4 { font-size: 13px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px; }
+        .stat-card .value { font-size: 36px; font-weight: 900; color: #fff; }
+
+        /* --- PANELS --- */
+        .panel { display: none; animation: slideUp 0.5s ease forwards; }
+        .panel.active { display: block; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        .card {
+            background: var(--surface);
+            border-radius: 30px;
+            padding: 35px;
+            border: 1px solid rgba(255,255,255,0.05);
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+
+        /* --- FORMS & INPUTS --- */
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+        .input-group { margin-bottom: 20px; }
+        .input-group label { display: block; margin-bottom: 10px; font-size: 14px; font-weight: 600; color: var(--text-dim); }
+        input, select, textarea {
+            width: 100%;
+            background: var(--bg);
+            border: 2px solid var(--surface-light);
+            padding: 18px;
+            border-radius: 18px;
+            color: #fff;
+            font-size: 16px;
+            transition: 0.3s;
+        }
+        input:focus { border-color: var(--primary); outline: none; box-shadow: 0 0 20px var(--primary-dim); }
+        
+        .checkbox-group { display: flex; align-items: center; gap: 10px; cursor: pointer; user-select: none; }
+        .checkbox-group input { width: auto; }
+
+        .btn {
+            background: var(--primary);
+            color: #000;
+            border: none;
+            padding: 18px 40px;
+            border-radius: 18px;
+            font-weight: 800;
+            font-size: 15px;
+            cursor: pointer;
+            transition: 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .btn:hover { transform: translateY(-3px); box-shadow: 0 10px 20px var(--primary-dim); }
+        .btn-danger { background: var(--danger); color: #fff; }
+        .btn-warning { background: var(--warning); color: #000; }
+        .btn-outline { background: transparent; border: 2px solid var(--surface-light); color: #fff; }
+
+        /* --- TABLES --- */
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: separate; border-spacing: 0 10px; }
+        th { text-align: left; padding: 15px 20px; font-size: 12px; text-transform: uppercase; color: var(--text-dim); }
+        td { background: var(--surface-light); padding: 20px; vertical-align: middle; }
+        td:first-child { border-radius: 20px 0 0 20px; }
+        td:last-child { border-radius: 0 20px 20px 0; }
+
+        .badge { padding: 6px 14px; border-radius: 10px; font-size: 11px; font-weight: 800; }
+        .badge-premium { background: var(--premium); color: #000; }
+        .badge-free { background: rgba(255,255,255,0.1); color: #fff; }
+        .badge-live { background: var(--danger); color: #fff; animation: pulse 1s infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
+
+        /* --- MODALS --- */
+        .modal {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.95);
+            display: none; justify-content: center; align-items: center; z-index: 1000; padding: 20px;
+            backdrop-filter: blur(15px);
+        }
+        .modal-box { 
+            background: var(--surface); width: 100%; max-width: 700px; padding: 45px; 
+            border-radius: 40px; border: 1px solid rgba(255,255,255,0.1); max-height: 90vh; overflow-y: auto;
+        }
+
+        /* IPTV Area */
+        .m3u-box {
+            font-family: 'Courier New', monospace;
+            background: #000 !important;
+            color: #39ff14 !important;
+            line-height: 1.5;
+            border: 2px dashed #222 !important;
+        }
+
+    </style>
+</head>
+<body>
+
+    <aside>
+        <div class="admin-brand">AREVO<span>MASTER</span></div>
+        <ul class="nav-list">
+            <li class="nav-item active" onclick="showPanel('dashboard')"><i class="fas fa-chart-line"></i> Statistika</li>
+            <li class="nav-item" onclick="showPanel('channels')"><i class="fas fa-tv"></i> Kanallar</li>
+            <li class="nav-item" onclick="showPanel('iptv')"><i class="fas fa-file-import"></i> IPTV Import</li>
+            <li class="nav-item" onclick="showPanel('highlights')"><i class="fas fa-play-circle"></i> Highlightlar</li>
+            <li class="nav-item" onclick="showPanel('users')"><i class="fas fa-users"></i> Mijozlar</li>
+            <li class="nav-item" onclick="showPanel('settings')"><i class="fas fa-cog"></i> Tizim Sozlamalari</li>
+        </ul>
+        <div class="nav-item" style="margin-top: auto; color: var(--danger)" onclick="location.href='index.html'">
+            <i class="fas fa-sign-out-alt"></i> Chiqish
+        </div>
+    </aside>
+
+    <main>
+        <div class="header-top">
+            <h1 id="panel-title">Boshqaruv Paneli</h1>
+            <div id="admin-info" style="display:flex; align-items:center; gap:15px;">
+                <span style="color:var(--text-dim)">Xush kelibsiz, <b>Admin</b></span>
+                <div style="width:45px; height:45px; border-radius:15px; background:var(--primary); display:flex; justify-content:center; align-items:center; color:#000;">
+                    <i class="fas fa-user-shield"></i>
+                </div>
+            </div>
+        </div>
+
+        <section id="panel-dashboard" class="panel active">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h4>Jami Kanallar</h4>
+                    <div class="value" id="s-ch">0</div>
+                </div>
+                <div class="stat-card">
+                    <h4>Highlightlar</h4>
+                    <div class="value" id="s-hl">0</div>
+                </div>
+                <div class="stat-card">
+                    <h4>Foydalanuvchilar</h4>
+                    <div class="value" id="s-us">0</div>
+                </div>
+                <div class="stat-card">
+                    <h4>Premium Obunalar</h4>
+                    <div class="value" id="s-pr">0</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Yaqinda Qo'shilganlar</h3>
+                <div class="table-wrap">
+                    <table id="recent-table">
+                        <thead><tr><th>Nomi</th><th>Kategoriya</th><th>Status</th><th>Sana</th></tr></thead>
+                        <tbody id="recent-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section id="panel-channels" class="panel">
+            <div style="display:flex; justify-content:space-between; margin-bottom:30px;">
+                <h2>Kanallar Ro'yxati</h2>
+                <button class="btn" onclick="openChannelModal()"><i class="fas fa-plus"></i> Yangi Kanal</button>
+            </div>
+            
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Poster</th><th>Nomi</th><th>Guruh</th><th>Premium</th><th>Tavsiya</th><th>Amal</th></tr></thead>
+                    <tbody id="ch-tbody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="panel-iptv" class="panel">
+            <h2>IPTV Master Parser</h2>
+            <div class="card">
+                <div class="input-group">
+                    <label>M3U PLAYLIST KODI</label>
+                    <textarea id="m3u-input" class="m3u-box" rows="12" placeholder="#EXTM3U&#10;#EXTINF:-1 tvg-logo='logo_url',Kanal Nomi&#10;http://server.com/stream.m3u8"></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="input-group">
+                        <label>GURUHNI BELGILASH</label>
+                        <select id="m3u-group">
+                            <option value="Sport">Sport</option>
+                            <option value="Kino">Kino</option>
+                            <option value="Milliy">Milliy</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label>PREMIUM HOLATI</label>
+                        <select id="m3u-premium">
+                            <option value="false">BEPUL (Free)</option>
+                            <option value="true">FAQAT PREMIUM</option>
+                        </select>
+                    </div>
+                </div>
+                <button class="btn" onclick="processM3U()"><i class="fas fa-magic"></i> AVTOMATIK IMPORT QILISH</button>
+            </div>
+        </section>
+
+        <section id="panel-highlights" class="panel">
+            <div style="display:flex; justify-content:space-between; margin-bottom:30px;">
+                <h2>Video Highlightlar</h2>
+                <button class="btn" onclick="openHLModal()"><i class="fas fa-video"></i> Yangi Highlight</button>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Rasm</th><th>Sarlavha</th><th>YouTube Link</th><th>Amal</th></tr></thead>
+                    <tbody id="hl-tbody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="panel-users" class="panel">
+            <h2>Foydalanuvchilar Boshqaruvi</h2>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>E-mail</th><th>Ism</th><th>Maqom</th><th>Amal</th></tr></thead>
+                    <tbody id="us-tbody"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <div class="modal" id="modal-ch">
+        <div class="modal-box">
+            <h2 id="modal-ch-title">Kanal Ma'lumotlari</h2><br>
+            <input type="hidden" id="edit-id">
+            <div class="form-row">
+                <div class="input-group">
+                    <label>KANAL NOMI</label>
+                    <input type="text" id="ch-name" placeholder="Masalan: Sport TV">
+                </div>
+                <div class="input-group">
+                    <label>KATEGORIYA</label>
+                    <select id="ch-cat">
+                        <option value="Sport">Sport</option>
+                        <option value="Kino">Kino</option>
+                        <option value="Milliy">Milliy</option>
+                    </select>
+                </div>
+            </div>
+            <div class="input-group">
+                <label>M3U8 STREAM URL</label>
+                <input type="text" id="ch-url" placeholder="http://domain.com/live.m3u8">
+            </div>
+            <div class="input-group">
+                <label>LOGO URL (IMAGE)</label>
+                <input type="text" id="ch-img" placeholder="https://site.uz/logo.png">
+            </div>
+            <div class="form-row">
+                <div class="checkbox-group">
+                    <input type="checkbox" id="ch-premium"> <label for="ch-premium">Premium Kanal</label>
+                </div>
+                <div class="checkbox-group">
+                    <input type="checkbox" id="ch-featured"> <label for="ch-featured">Tavsiya etilgan (Featured)</label>
+                </div>
+            </div>
+            <div class="checkbox-group" style="margin-bottom:20px;">
+                <input type="checkbox" id="ch-live"> <label for="ch-live">Jonli Efirda (Live Indicator)</label>
+            </div>
+            <div style="display:flex; gap:15px;">
+                <button class="btn" onclick="saveChannel()">SAQLASH</button>
+                <button class="btn btn-outline" onclick="closeModal('modal-ch')">BEKOR QILISH</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="modal-hl">
+        <div class="modal-box">
+            <h2>Highlight Qo'shish</h2><br>
+            <div class="input-group">
+                <label>VIDEO SARLAVHASI</label>
+                <input type="text" id="hl-title" placeholder="Real Madrid 2-0 Barcelona | Highlights">
+            </div>
+            <div class="input-group">
+                <label>YOUTUBE VIDEO LINKI</label>
+                <input type="text" id="hl-url" placeholder="https://youtube.com/watch?v=...">
+            </div>
+            <div class="input-group">
+                <label>THUMBNAIL (MUQOVA) URL</label>
+                <input type="text" id="hl-img" placeholder="https://img.youtube.com/vi/ID/maxresdefault.jpg">
+            </div>
+            <div style="display:flex; gap:15px;">
+                <button class="btn" onclick="saveHighlight()">SAQLASH</button>
+                <button class="btn btn-outline" onclick="closeModal('modal-hl')">BEKOR QILISH</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getFirestore, collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc, setDoc, query, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAEsY4Vu488T74-EjjHMTnix3zJh_8vgQw",
+            authDomain: "liveballuz.firebaseapp.com",
+            projectId: "liveballuz",
+            storageBucket: "liveballuz.firebasestorage.app",
+            messagingSenderId: "855770091570",
+            appId: "1:855770091570:web:9d3a63c67b82b2a1f96c2b"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        // --- NAVIGATION ---
+        window.showPanel = (id) => {
+            document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+            document.getElementById(`panel-${id}`).classList.add('active');
+            event.currentTarget.classList.add('active');
+            document.getElementById('panel-title').innerText = id.charAt(0).toUpperCase() + id.slice(1);
+        };
+
+        // --- DATA ENGINE ---
+        const init = () => {
+            // Stats & Channels
+            onSnapshot(collection(db, "channels"), snap => {
+                document.getElementById('s-ch').innerText = snap.size;
+                const tbody = document.getElementById('ch-tbody');
+                tbody.innerHTML = '';
+                snap.forEach(d => {
+                    const c = d.data();
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td><img src="${c.img}" width="60" style="border-radius:12px"></td>
+                        <td><b>${c.name}</b></td>
+                        <td>${c.category}</td>
+                        <td><span class="badge ${c.premium ? 'badge-premium' : 'badge-free'}">${c.premium ? 'PRO' : 'FREE'}</span></td>
+                        <td>${c.isFeatured ? '✅' : '❌'}</td>
+                        <td>
+                            <button class="btn-warning" style="padding:8px 12px; border-radius:10px;" onclick="editCh('${d.id}')"><i class="fas fa-pen"></i></button>
+                            <button class="btn-danger" style="padding:8px 12px; border-radius:10px;" onclick="deleteData('channels', '${d.id}')"><i class="fas fa-trash"></i></button>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            });
+
+            // Highlights
+            onSnapshot(collection(db, "highlights"), snap => {
+                document.getElementById('s-hl').innerText = snap.size;
+                const tbody = document.getElementById('hl-tbody');
+                tbody.innerHTML = '';
+                snap.forEach(d => {
+                    const h = d.data();
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td><img src="${h.thumb}" width="80" style="border-radius:8px"></td>
+                        <td>${h.title}</td>
+                        <td style="font-size:11px; color:var(--primary)">${h.yt_url}</td>
+                        <td>
+                            <button class="btn-danger" style="padding:8px 12px; border-radius:10px;" onclick="deleteData('highlights', '${d.id}')"><i class="fas fa-trash"></i></button>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            });
+
+            // Users
+            onSnapshot(collection(db, "users"), snap => {
+                document.getElementById('s-us').innerText = snap.size;
+                let prCount = 0;
+                const tbody = document.getElementById('us-tbody');
+                tbody.innerHTML = '';
+                snap.forEach(d => {
+                    const u = d.data();
+                    if(u.isPremium) prCount++;
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td>${u.email}</td>
+                        <td>${u.name || 'Foydalanuvchi'}</td>
+                        <td><span class="badge ${u.isPremium ? 'badge-premium' : 'badge-free'}">${u.isPremium ? 'PREMIUM' : 'ODDIY'}</span></td>
+                        <td>
+                            <button class="btn" style="padding:10px 20px; font-size:12px;" onclick="togglePremium('${d.id}', ${u.isPremium})">
+                                ${u.isPremium ? 'Oddiyga qaytarish' : 'Premium Berish'}
+                            </button>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+                document.getElementById('s-pr').innerText = prCount;
+            });
+        };
+
+        // --- FUNCTIONS ---
+        window.openChannelModal = () => {
+            document.getElementById('edit-id').value = '';
+            document.getElementById('ch-name').value = '';
+            document.getElementById('ch-url').value = '';
+            document.getElementById('ch-img').value = '';
+            document.getElementById('ch-premium').checked = false;
+            document.getElementById('ch-featured').checked = false;
+            document.getElementById('ch-live').checked = false;
+            document.getElementById('modal-ch').style.display = 'flex';
+        };
+
+        window.closeModal = (id) => document.getElementById(id).style.display = 'none';
+
+        window.saveChannel = async () => {
+            const id = document.getElementById('edit-id').value;
+            const data = {
+                name: document.getElementById('ch-name').value,
+                url: document.getElementById('ch-url').value,
+                img: document.getElementById('ch-img').value,
+                category: document.getElementById('ch-cat').value,
+                premium: document.getElementById('ch-premium').checked,
+                isFeatured: document.getElementById('ch-featured').checked,
+                isLive: document.getElementById('ch-live').checked,
+                createdAt: new Date()
+            };
+
+            if(id) await updateDoc(doc(db, "channels", id), data);
+            else await addDoc(collection(db, "channels"), data);
+            closeModal('modal-ch');
+        };
+
+        window.editCh = async (id) => {
+            const d = await getDoc(doc(db, "channels", id));
+            const c = d.data();
+            document.getElementById('edit-id').value = id;
+            document.getElementById('ch-name').value = c.name;
+            document.getElementById('ch-url').value = c.url;
+            document.getElementById('ch-img').value = c.img;
+            document.getElementById('ch-cat').value = c.category;
+            document.getElementById('ch-premium').checked = c.premium;
+            document.getElementById('ch-featured').checked = c.isFeatured;
+            document.getElementById('ch-live').checked = c.isLive;
+            document.getElementById('modal-ch').style.display = 'flex';
+        };
+
+        window.deleteData = async (coll, id) => {
+            if(confirm('Haqiqatdan ham o\'chirmoqchimisiz?')) {
+                await deleteDoc(doc(db, coll, id));
+            }
+        };
+
+        // --- HIGHLIGHTS ---
+        window.openHLModal = () => document.getElementById('modal-hl').style.display = 'flex';
+        
+        window.saveHighlight = async () => {
+            const data = {
+                title: document.getElementById('hl-title').value,
+                yt_url: document.getElementById('hl-url').value,
+                thumb: document.getElementById('hl-img').value,
+                createdAt: new Date()
+            };
+            await addDoc(collection(db, "highlights"), data);
+            closeModal('modal-hl');
+        };
+
+        // --- IPTV PARSER ---
+        window.processM3U = async () => {
+            const raw = document.getElementById('m3u-input').value;
+            const group = document.getElementById('m3u-group').value;
+            const isPrem = document.getElementById('m3u-premium').value === 'true';
+            const lines = raw.split('\n');
+            let count = 0;
+
+            for(let i=0; i < lines.length; i++) {
+                if(lines[i].includes('#EXTINF')) {
+                    const nameMatch = lines[i].match(/,(.*)$/);
+                    const logoMatch = lines[i].match(/tvg-logo="(.*?)"/);
+                    
+                    const name = nameMatch ? nameMatch[1].trim() : "Nomsiz Kanal";
+                    const logo = logoMatch ? logoMatch[1] : "https://via.placeholder.com/300x170/0b1118/39ff14?text=" + name;
+                    const url = lines[i+1]?.trim();
+
+                    if(url && url.startsWith('http')) {
+                        await addDoc(collection(db, "channels"), {
+                            name: name,
+                            url: url,
+                            img: logo,
+                            category: group,
+                            premium: isPrem,
+                            isFeatured: false,
+                            isLive: false,
+                            createdAt: new Date()
+                        });
+                        count++;
+                    }
+                }
+            }
+            alert(`${count} ta kanal muvaffaqiyatli saqlandi!`);
+            document.getElementById('m3u-input').value = '';
+        };
+
+        window.togglePremium = async (id, current) => {
+            await updateDoc(doc(db, "users", id), { isPremium: !current });
+        };
+
+        init();
+    </script>
+</body>
+</html>
